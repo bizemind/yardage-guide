@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Yardage Guide — Creatis</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a1a;
+  --ink2:#555;
+  --ink3:#999;
+  --line:rgba(0,0,0,0.09);
+  --line2:rgba(0,0,0,0.15);
+  --surf:#fff;
+  --bg:rgba(0,0,0,0.03);
+  --chip:rgba(0,0,0,0.05);
+  --accent:#b5521b;
+  --green:#2d7d46;
+  --green-bg:rgba(45,125,70,0.08);
+  --r:10px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#ececec;
+    --ink2:#aaa;
+    --ink3:#666;
+    --line:rgba(255,255,255,0.09);
+    --line2:rgba(255,255,255,0.15);
+    --surf:#1e1e20;
+    --bg:rgba(255,255,255,0.03);
+    --chip:rgba(255,255,255,0.07);
+    --accent:#d97340;
+    --green:#4caf6e;
+    --green-bg:rgba(76,175,110,0.10);
+  }
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);line-height:1.5;background:#f8fafc}
+.wrap{max-width:540px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.field-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}
+.field{margin-bottom:1.25rem}
+select{
+  width:100%;padding:10px 12px;
+  border:1px solid var(--line2);border-radius:var(--r);
+  background:var(--surf);color:var(--ink);font-size:14px;
+  font-family:inherit;-webkit-appearance:none;appearance:none;
+}
+select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.helper{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;color:var(--ink3)}
+.helper a{color:var(--accent);text-decoration:none;font-weight:500;border-bottom:1px solid transparent;transition:border-color .15s}
+.helper a:hover{border-bottom-color:var(--accent)}
+.helper-dot{width:3px;height:3px;border-radius:50%;background:var(--ink3);flex-shrink:0}
+.seg{display:flex;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden}
+.seg button{
+  flex:1;padding:9px 0;font-size:13px;font-weight:500;
+  background:none;border:none;border-right:1px solid var(--line2);
+  cursor:pointer;color:var(--ink2);font-family:inherit;transition:background .15s,color .15s;
+}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--chip);color:var(--ink);font-weight:600}
+.check-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line2);border-radius:var(--r);cursor:pointer}
+.check-row input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.check-row span{font-size:13px;color:var(--ink2)}
+.cta{
+  width:100%;padding:12px;margin-top:.25rem;
+  background:var(--accent);color:#fff;border:none;border-radius:var(--r);
+  font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s;
+}
+.cta:hover{opacity:.88}
+.result-wrap{margin-top:1.25rem;display:none}
+.bolt-vis{border:1px solid var(--line2);border-radius:var(--r);padding:1rem 1.125rem;margin-bottom:1rem;background:var(--bg)}
+.bolt-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
+.bolt-track{
+  height:38px;border-radius:6px;position:relative;
+  border:1px solid var(--line2);
+  background:repeating-linear-gradient(90deg,var(--chip) 0px,var(--chip) 1px,transparent 1px,transparent 20px);
+  overflow:hidden;
+}
+.bolt-fill{height:100%;border-radius:5px;background:var(--accent);opacity:.22;transition:width .55s cubic-bezier(.4,0,.2,1);width:0%}
+.bolt-needle{
+  position:absolute;top:-4px;bottom:-4px;width:2px;
+  background:var(--accent);border-radius:2px;
+  transition:left .55s cubic-bezier(.4,0,.2,1);left:0%;transform:translateX(-50%);
+}
+.bolt-needle::after{
+  content:'';position:absolute;top:50%;left:50%;
+  width:8px;height:8px;transform:translate(-50%,-50%) rotate(45deg);
+  background:var(--accent);border-radius:1px;
+}
+.bolt-ends{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--ink3)}
+.out-card{border:1px solid var(--line2);border-radius:var(--r);padding:1rem 1.125rem;margin-bottom:.75rem}
+.out-num{font-size:32px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:3px}
+.out-sub{font-size:13px;color:var(--ink2)}
+.out-note{font-size:12px;color:var(--ink3);margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
+.mini-card{border:1px solid var(--line2);border-radius:var(--r);padding:.875rem 1rem;background:var(--bg)}
+.mini-label{font-size:11px;color:var(--ink3);margin-bottom:3px}
+.mini-val{font-size:18px;font-weight:600;color:var(--ink)}
+.safe-card{border:1px solid var(--line2);border-radius:var(--r);padding:.875rem 1rem;background:var(--green-bg)}
+.safe-label{font-size:11px;color:var(--green);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+.safe-val{font-size:22px;font-weight:700;color:var(--green)}
+.safe-sub{font-size:12px;color:var(--green);opacity:.75;margin-top:2px}
+.divider{border:none;border-top:1px solid var(--line);margin:1rem 0}
+.hint{font-size:12px;color:var(--ink3);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="field">
+    <div class="field-label">Your size</div>
+    <select id="sz">
+      <option value="">Select size</option>
+      <option value="XS/S">XS / S</option>
+      <option value="S/M">S / M</option>
+      <option value="M/L">M / L</option>
+      <option value="L/XL">L / XL</option>
+      <option value="XL/XXL">XL / XXL</option>
+    </select>
+    <div class="helper">
+      <span>Not sure of your size?</span>
+      <span class="helper-dot"></span>
+      <a href="https://onedayinnovember.in/pages/size-guide" target="_blank" rel="noopener">View size guide</a>
+    </div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">What are you making?</div>
+    <select id="product">
+      <option value="dress">Dress</option>
+      <option value="top">Top / Kurta</option>
+      <option value="skirt">Skirt</option>
+      <option value="pants">Pants / Pyjamas</option>
+      <option value="dupatta">Dupatta / Scarf</option>
+      <option value="jacket">Jacket / Overlay</option>
+    </select>
+  </div>
+
+  <div class="field" id="styleField" style="display:none">
+    <div class="field-label" id="styleLabel">Style</div>
+    <div class="seg" id="styleSeg"></div>
+  </div>
+
+  <div class="field">
+    <div class="field-label">Fabric width</div>
+    <div class="seg" id="widthSeg">
+      <button class="on" data-v="44">44"</button>
+      <button data-v="48">48"</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="check-row">
+      <input type="checkbox" id="ease">
+      <span>Relaxed fit &mdash; add extra ease (+0.25 m)</span>
+    </label>
+  </div>
+
+  <button class="cta" id="calc">Calculate yardage</button>
+
+  <div class="result-wrap" id="result">
+    <div class="bolt-vis">
+      <div class="bolt-label">Fabric consumed from bolt</div>
+      <div class="bolt-track">
+        <div class="bolt-fill" id="bFill"></div>
+        <div class="bolt-needle" id="bNeedle"></div>
+      </div>
+      <div class="bolt-ends"><span>0 m</span><span id="bMax"></span></div>
+    </div>
+
+    <div class="out-card">
+      <div class="out-num" id="outM"></div>
+      <div class="out-sub" id="outSub"></div>
+      <div class="out-note" id="outNote"></div>
+    </div>
+
+    <div class="row2">
+      <div class="mini-card">
+        <div class="mini-label">Exact estimate</div>
+        <div class="mini-val" id="exact"></div>
+      </div>
+      <div class="mini-card">
+        <div class="mini-label">Buy to next 0.5 m</div>
+        <div class="mini-val" id="next05"></div>
+      </div>
+    </div>
+
+    <div class="safe-card">
+      <div class="safe-label">Safe buy</div>
+      <div class="safe-val" id="safeBuy"></div>
+      <div class="safe-sub" id="safeSub"></div>
+    </div>
+
+    <hr class="divider">
+    <div class="hint" id="widthHint"></div>
+  </div>
+
+</div>
+<script>
+const sizeAdd={'XS/S':0,'S/M':0.2,'M/L':0.4,'L/XL':0.6,'XL/XXL':0.85};
+const base={
+  dress:{knee:{44:2.6,48:2.4},midi:{44:3.1,48:2.9},maxi:{44:3.7,48:3.4}},
+  top:{short:{44:1.8,48:1.65},mid:{44:2.3,48:2.1},long:{44:2.6,48:2.4}},
+  skirt:{straight:{44:1.8,48:1.65},aline:{44:2.1,48:1.9},full:{44:3.4,48:3.0}},
+  pants:{44:2.3,48:2.1},
+  dupatta:{44:2.3,48:2.3},
+  jacket:{44:3.1,48:2.85}
+};
+const styleConfig={
+  dress:{label:'Dress length',options:[['knee','Knee length'],['midi','Midi'],['maxi','Maxi']]},
+  top:{label:'Kurta length',options:[['short','Short'],['mid','Mid'],['long','Long']]},
+  skirt:{label:'Skirt style',options:[['straight','Straight'],['aline','A-line'],['full','Full flare']]}
+};
+let selWidth=44,selStyle=null;
+
+function renderStyleSeg(p){
+  const cfg=styleConfig[p];
+  const sf=document.getElementById('styleField');
+  const seg=document.getElementById('styleSeg');
+  if(!cfg){sf.style.display='none';selStyle=null;return;}
+  document.getElementById('styleLabel').textContent=cfg.label;
+  seg.innerHTML='';
+  cfg.options.forEach(([v,t],i)=>{
+    const b=document.createElement('button');
+    b.dataset.v=v;b.textContent=t;
+    if(i===0){b.classList.add('on');selStyle=v;}
+    b.onclick=()=>{
+      seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');selStyle=v;
+    };
+    seg.appendChild(b);
+  });
+  sf.style.display='block';
+}
+
+document.getElementById('product').addEventListener('change',function(){
+  renderStyleSeg(this.value);
+  document.getElementById('result').style.display='none';
+});
+renderStyleSeg('dress');
+
+document.getElementById('widthSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  selWidth=parseInt(b.dataset.v);
+  document.querySelectorAll('#widthSeg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.getElementById('result').style.display='none';
+});
+
+function roundUp05(n){return Math.ceil(n*2)/2;}
+
+document.getElementById('calc').onclick=()=>{
+  const sz=document.getElementById('sz').value;
+  if(!sz){alert('Please select your size.');return;}
+  const product=document.getElementById('product').value;
+  const ease=document.getElementById('ease').checked;
+  const bEntry=base[product];
+  let rawBase;
+  if(typeof bEntry==='object'&&bEntry[selStyle]){rawBase=bEntry[selStyle][selWidth];}
+  else{rawBase=bEntry[selWidth]||bEntry[44];}
+  const exact=rawBase+sizeAdd[sz]+(ease?0.25:0);
+  const next=roundUp05(exact);
+  const safe=next+0.5;
+  const boltMax=8;
+  const pct=Math.min(exact/boltMax*100,100);
+  document.getElementById('bMax').textContent=boltMax+' m';
+  setTimeout(()=>{
+    document.getElementById('bFill').style.width=pct+'%';
+    document.getElementById('bNeedle').style.left=pct+'%';
+  },50);
+  document.getElementById('outM').textContent=exact.toFixed(2)+' m';
+  document.getElementById('outSub').textContent='For size '+sz+', '+selWidth+'" wide fabric'+(ease?' with relaxed ease':'');
+  let saving='';
+  if(selWidth===48){
+    let base44;
+    if(typeof bEntry==='object'&&bEntry[selStyle]){base44=bEntry[selStyle][44];}
+    else{base44=bEntry[44];}
+    const diff=((base44+sizeAdd[sz])-(exact-(ease?0.25:0))).toFixed(2);
+    if(parseFloat(diff)>0) saving=' Saves '+diff+' m vs 44" width.';
+  }
+  document.getElementById('outNote').textContent='Includes seam allowances. Fabric is pre-washed.'+saving;
+  document.getElementById('exact').textContent=exact.toFixed(2)+' m';
+  document.getElementById('next05').textContent=next.toFixed(1)+' m';
+  document.getElementById('safeBuy').textContent=safe.toFixed(1)+' m';
+  document.getElementById('safeSub').textContent='Recommended — accounts for cutting margin';
+  document.getElementById('widthHint').textContent=selWidth===44
+    ?'Tip: switching to 48" fabric could save up to 0.4 m on this garment.'
+    :'You\'re on 48" — wider fabric means fewer seams and less waste.';
+  document.getElementById('result').style.display='block';
+};
+</script>
+</body>
+</html>
