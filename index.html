@@ -13,12 +13,15 @@
   --line:rgba(0,0,0,0.09);
   --line2:rgba(0,0,0,0.15);
   --surf:#fff;
-  --bg:rgba(0,0,0,0.03);
+  --bg:#f6f7f9;
   --chip:rgba(0,0,0,0.05);
   --accent:#b5521b;
   --green:#2d7d46;
   --green-bg:rgba(45,125,70,0.08);
+  --faint:#bbb;
+  --border:#e0e0e0;
   --r:10px;
+  --radius-md:12px;
 }
 @media(prefers-color-scheme:dark){
   :root{
@@ -27,16 +30,25 @@
     --ink3:#666;
     --line:rgba(255,255,255,0.09);
     --line2:rgba(255,255,255,0.15);
-    --surf:#1e1e20;
-    --bg:rgba(255,255,255,0.03);
+    --surf:#1c1c1e;
+    --bg:#111113;
     --chip:rgba(255,255,255,0.07);
     --accent:#d97340;
     --green:#4caf6e;
     --green-bg:rgba(76,175,110,0.10);
+    --faint:#555;
+    --border:#2e2e30;
   }
 }
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);line-height:1.5;background:#f8fafc}
-.wrap{max-width:540px;margin:0 auto;padding:1.5rem 1rem 3rem}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);line-height:1.5;background:var(--bg);min-height:100vh}
+.app{max-width:540px;margin:0 auto;padding:1.25rem 1rem 3rem}
+
+/* header — matches Fabric Guide exactly */
+.header{display:flex;align-items:baseline;justify-content:flex-start;gap:8px;margin-bottom:1.25rem;width:100%}
+.header h1{font-size:20px;font-weight:700;letter-spacing:-0.3px}
+.header span{font-size:13px;color:var(--ink3)}
+
 .field-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px}
 .field{margin-bottom:1.25rem}
 select{
@@ -68,7 +80,7 @@ select:focus{outline:2px solid var(--accent);outline-offset:1px}
 }
 .cta:hover{opacity:.88}
 .result-wrap{margin-top:1.25rem;display:none}
-.bolt-vis{border:1px solid var(--line2);border-radius:var(--r);padding:1rem 1.125rem;margin-bottom:1rem;background:var(--bg)}
+.bolt-vis{border:1px solid var(--line2);border-radius:var(--r);padding:1rem 1.125rem;margin-bottom:1rem;background:var(--chip)}
 .bolt-label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:10px}
 .bolt-track{
   height:38px;border-radius:6px;position:relative;
@@ -88,12 +100,12 @@ select:focus{outline:2px solid var(--accent);outline-offset:1px}
   background:var(--accent);border-radius:1px;
 }
 .bolt-ends{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--ink3)}
-.out-card{border:1px solid var(--line2);border-radius:var(--r);padding:1rem 1.125rem;margin-bottom:.75rem}
+.out-card{border:1px solid var(--line2);border-radius:var(--r);padding:1rem 1.125rem;margin-bottom:.75rem;background:var(--surf)}
 .out-num{font-size:32px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:3px}
 .out-sub{font-size:13px;color:var(--ink2)}
 .out-note{font-size:12px;color:var(--ink3);margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-bottom:.75rem}
-.mini-card{border:1px solid var(--line2);border-radius:var(--r);padding:.875rem 1rem;background:var(--bg)}
+.mini-card{border:1px solid var(--line2);border-radius:var(--r);padding:.875rem 1rem;background:var(--surf)}
 .mini-label{font-size:11px;color:var(--ink3);margin-bottom:3px}
 .mini-val{font-size:18px;font-weight:600;color:var(--ink)}
 .safe-card{border:1px solid var(--line2);border-radius:var(--r);padding:.875rem 1rem;background:var(--green-bg)}
@@ -102,10 +114,20 @@ select:focus{outline:2px solid var(--accent);outline-offset:1px}
 .safe-sub{font-size:12px;color:var(--green);opacity:.75;margin-top:2px}
 .divider{border:none;border-top:1px solid var(--line);margin:1rem 0}
 .hint{font-size:12px;color:var(--ink3);text-align:center}
+
+/* footer — matches Fabric Guide exactly */
+.signature{margin-top:2.5rem;text-align:center;font-size:12px;color:var(--faint)}
+.signature a{color:var(--faint);text-decoration:none;border-bottom:1px solid var(--border)}
+.signature a:hover{color:var(--ink3)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="app">
+
+  <div class="header">
+    <h1>Yardage Guide</h1>
+    <span>by Creatis</span>
+  </div>
 
   <div class="field">
     <div class="field-label">Your size</div>
@@ -194,6 +216,8 @@ select:focus{outline:2px solid var(--accent);outline-offset:1px}
     <hr class="divider">
     <div class="hint" id="widthHint"></div>
   </div>
+
+  <div class="signature">Built by <a href="https://creatis.in/pages/stack" target="_blank" rel="noopener">The Creatis Stack</a></div>
 
 </div>
 <script>
